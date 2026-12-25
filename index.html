@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>English Line</title>
+<meta name="claude:search" content="Application pour apprendre l'anglais depuis le français, du niveau A1 au niveau B2. On passe un test de niveau, on suit des leçons avec audio, on fait des exercices et on passe un examen à la fin de chaque niveau. Présentée comme un plan de métro : une ligne de couleur par niveau, une station par leçon.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English Line">
+<meta name="theme-color" content="#12275c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Hammersmith+One&display=swap">
+<style>
+/* Plan de métro : une ligne par niveau, une station par leçon, l'examen au terminus. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1530);--card:light-dark(#fff,#17224a);--ink:light-dark(#111b3c,#f1f3fb);--mut:light-dark(#566081,#aab4d6);--line:light-dark(#d9deec,#2e3b6b);--navy:#12275c;--ok:light-dark(#0b7a43,#5fd699);--ko:light-dark(#c3202f,#ff8b94);--okb:light-dark(#e3f6ec,#123d33);--kob:light-dark(#fdeaec,#48202f);--L:#d6263b;--Li:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-l="0"]{--L:#d6263b;--Li:#fff}[data-l="1"]{--L:#1668c7;--Li:#fff}[data-l="2"]{--L:#0a7d55;--Li:#fff}[data-l="3"]{--L:#f2b705;--Li:#111b3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Cabin,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Hammersmith One",Cabin,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:34px}h2{font-size:25px}h3{font-size:19px}p{margin:8px 0}small{color:var(--mut);font-size:14px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1668c7;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--navy);color:#fff;padding:calc(20px + env(safe-area-inset-top)) max(18px,calc(50vw - 340px)) 22px}
+.top small{color:#c9d3f3}.top .r{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stat{display:flex;gap:18px;margin-top:14px}.stat b{font:400 26px/1 "Hammersmith One",Cabin,sans-serif;display:block}
+main{max-width:712px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-inset-bottom))}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--L);color:var(--Li);font-weight:700;font-size:18px;padding:10px 16px;margin:12px 0}
+.btn.alt{background:none;border:2px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.4}
+.top .btn{background:#fff;color:var(--navy);margin-bottom:0}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.tabs button{min-height:52px;border-radius:12px;border:3px solid var(--L);background:none;font:400 20px "Hammersmith One",Cabin,sans-serif}.tabs .on{background:var(--L);color:var(--Li)}
+.ln{list-style:none;margin:16px 0;padding:0}.ln li{position:relative;padding-left:50px}
+.ln li::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:12px;background:var(--L)}
+.ln li:first-child::before{top:50%}.ln li:last-child::before{bottom:50%}
+.ln button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 0;min-height:70px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ln b{display:block;font-size:18px;line-height:1.25}
+.ln button::before{content:"";position:absolute;left:6px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.ln .ok::before{background:var(--ink);box-shadow:inset 0 0 0 4px var(--bg)}
+.ln .end::before{border-radius:6px}
+.pc{font-weight:700;flex:none}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:178px;min-height:62px;border:0;background:none;font-size:14px;font-weight:600;color:var(--mut)}nav svg{display:block;margin:0 auto 2px}
+nav .on{color:var(--ink);box-shadow:inset 0 4px 0 var(--L)}
+.bar{background:var(--L);color:var(--Li);padding:calc(10px + env(safe-area-inset-top)) max(12px,calc(50vw - 344px)) 12px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:4}
+.bar small{color:inherit}.bar h2{font-size:21px}.ib{flex:none;width:46px;height:46px;border-radius:12px;border:0;background:none;display:grid;place-items:center}
+.steps{display:flex;gap:4px;overflow-x:auto;margin:0 -16px 16px;padding:2px 16px}.steps button{flex:none;min-height:44px;padding:6px 11px;font-size:15px;border-radius:22px;border:2px solid var(--line);background:none;font-weight:600}.steps .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.w{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}.w b{display:block;font-size:19px;line-height:1.25}.w span{color:var(--mut)}
+.sp{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--L);color:var(--Li);display:grid;place-items:center}
+.sp.xl{width:92px;height:92px;margin:14px auto}
+.rule{background:var(--L);color:var(--Li);border-radius:12px;padding:14px 16px;font-weight:600;margin:14px 0}
+.dl{padding:9px 0;display:flex;gap:10px;align-items:flex-start}.dl p{margin:0;background:light-dark(#eef1f9,#1c2958);padding:10px 14px;border-radius:4px 16px 16px;max-width:85%}.dl.B{flex-direction:row-reverse}.dl.B p{border-radius:16px 4px 16px 16px;background:var(--L);color:var(--Li)}.dl.B small{color:inherit}.dl small{display:block}
+.pg{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:20px}.pg i{display:block;height:100%;background:var(--L);transition:width .25s}
+.o{display:block;width:100%;text-align:left;min-height:56px;padding:11px 16px;margin:10px 0;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:18px}
+.o.sel{border-color:var(--ink)}.o.good{border-color:var(--ok);background:var(--okb)}.o.bad{border-color:var(--ko);background:var(--kob)}
+.tl{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:8px 0}.tl.ans{border-bottom:2px solid var(--ink);margin-bottom:14px}.tl button{min-height:46px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:18px}
+input{width:100%;min-height:56px;font-size:19px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);margin:10px 0}
+.fb{border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--okb)}.fb.n{background:var(--kob)}.fb p{margin:4px 0}
+.sco{background:var(--L);color:var(--Li);border-radius:16px;padding:28px 20px;text-align:center}.sco b{font:400 76px/1 "Hammersmith One",Cabin,sans-serif;display:block}
+.sk{margin:12px 0}.sk div{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.sk i{display:block;height:100%;background:var(--L)}.sk p{display:flex;justify-content:space-between;margin:0 0 4px}
+.cen{text-align:center}
+#msg{position:fixed;left:16px;right:16px;bottom:84px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:12px;z-index:9}#msg:empty{display:none}
+</style>
+<div id="app"></div><div id="msg" role="status"></div>
+<script>
+/* CONTENU. v: anglais=français ; d: dialogue ; c: questions sur le dialogue ; q: grammaire (1re réponse = bonne) ; p: phrases */
+const DATA=[
+{n:"A1",s:"Débutant",u:[
+{t:"Se présenter",g:"Le verbe « to be »",r:"I am, you are, he / she / it is, we are, they are.",x:["« To be » veut dire être. À l'oral, on contracte : I'm, you're, he's, we're, they're.","Pour la négation, ajoute not : I'm not, he isn't, they aren't.","Pour la question, inverse : Are you ready? Is she French?","Attention à l'âge : on dit I am thirty, jamais « I have thirty »."],
+v:"name=nom|friend=ami|country=pays|city=ville|married=marié|happy=content|tired=fatigué|teacher=professeur|neighbour=voisin|nice to meet you=enchanté",
+d:"A:Hello! I'm Emma. What's your name?=Bonjour ! Je suis Emma. Comment tu t'appelles ?|B:Hi Emma. My name is Karim.=Salut Emma. Je m'appelle Karim.|A:Nice to meet you. Where are you from?=Enchantée. D'où viens-tu ?|B:I'm from Belgium. I'm a cook. And you?=Je viens de Belgique. Je suis cuisinier. Et toi ?|A:I'm from London. I'm a teacher.=Je viens de Londres. Je suis professeur.",
+c:["What is Karim's job?|He is a cook|He is a teacher|He is a doctor","Where is Emma from?|London|Belgium|Paris"],
+q:["She ___ my neighbour.|is|are|am","We ___ from Belgium.|are|is|am","I ___ tired today.|am|is|are","___ they married?|Are|Is|Am","He ___ a teacher. He's a cook.|isn't|aren't|am not","« J'ai trente ans » se dit :|I am thirty|I have thirty|I has thirty years"],
+p:["My name is Karim=Je m'appelle Karim","We are from Belgium=Nous venons de Belgique","She is not married=Elle n'est pas mariée","Are you happy today=Es-tu content aujourd'hui ?"]},
+{t:"La famille",g:"« Have got » et les possessifs",r:"I have, he / she has. Possessifs : my, your, his, her, our, their.",x:["Have = avoir : I have two sons. Avec he, she, it : has. She has a brother.","Les Britanniques disent aussi I've got two sons.","His = à lui, her = à elle. On regarde le possesseur, pas l'objet : her car = sa voiture (à elle).","Le 's marque l'appartenance : Tom's sister = la sœur de Tom."],
+v:"mother=mère|father=père|brother=frère|sister=sœur|son=fils|daughter=fille (de quelqu'un)|wife=épouse|husband=mari|child=enfant|parents=parents",
+d:"A:Have you got any children?=As-tu des enfants ?|B:Yes, I have two sons and a daughter.=Oui, j'ai deux fils et une fille.|A:How old are they?=Quel âge ont-ils ?|B:My sons are ten and eight. Their sister is four.=Mes fils ont dix et huit ans. Leur sœur a quatre ans.|A:What's her name?=Comment s'appelle-t-elle ?|B:Her name is Lina.=Elle s'appelle Lina.",
+c:["How many children are there?|Three|Two|Four","How old is Lina?|Four|Eight|Ten"],
+q:["My sister ___ two children.|has|have|is","This is Paul and this is ___ wife.|his|her|he","Anna loves ___ husband.|her|his|she","They ___ a big family.|have|has|are","We love ___ parents.|our|us|we","« La voiture de Tom » se dit :|Tom's car|The Tom car|Car of the Tom"],
+p:["I have two brothers=J'ai deux frères","Her husband is a teacher=Son mari est professeur","What is your son's name=Comment s'appelle ton fils ?","Their daughter is four=Leur fille a quatre ans"]},
+{t:"La journée",g:"Le présent simple",r:"He, she, it prennent un -s : he works. Négation et question avec do / does.",x:["On l'utilise pour les habitudes et les vérités : I work every day.","Avec he, she, it, ajoute -s : she starts at eight. Cas à part : go → goes, watch → watches.","Négation : I don't work, he doesn't work (le -s disparaît du verbe).","Question : Do you work? Does he work?"],
+v:"wake up=se réveiller|breakfast=petit-déjeuner|work=travailler|start=commencer|finish=finir|always=toujours|never=jamais|early=tôt|late=tard|every day=tous les jours",
+d:"A:What time do you wake up?=À quelle heure te réveilles-tu ?|B:I wake up at six. I start work early.=Je me réveille à six heures. Je commence tôt.|A:Does your wife work too?=Ta femme travaille aussi ?|B:Yes, but she starts at nine.=Oui, mais elle commence à neuf heures.|A:Do you have breakfast together?=Vous déjeunez ensemble le matin ?|B:No, never. Only on Sundays.=Non, jamais. Seulement le dimanche.",
+c:["What time does his wife start?|At nine|At six|At eight","When do they have breakfast together?|On Sundays|Every day|On Mondays"],
+q:["He ___ early every day.|starts|start|starting","I ___ work on Sundays.|don't|doesn't|am not","___ she work here?|Does|Do|Is","My wife ___ like coffee.|doesn't|don't|isn't","We ___ finish at five.|always|early|yesterday","He ___ to work by bus.|goes|go|gos"],
+p:["I wake up at six=Je me réveille à six heures","She does not work on Sundays=Elle ne travaille pas le dimanche","What time do you finish=À quelle heure finis-tu ?","He always starts early=Il commence toujours tôt"]},
+{t:"Au restaurant",g:"Some, any et les quantités",r:"Some dans l'affirmation et l'offre, any dans la négation et la question.",x:["Certains noms se comptent (an apple, two apples), d'autres non (water, bread, rice).","Some = du, de la, des : I'd like some water.","Any en négation et en question : We don't have any bread. Is there any milk?","Pour commander poliment : I'd like... ou Can I have..., please?"],
+v:"chicken=poulet|rice=riz|bread=pain|water=eau|bill=addition|menu=carte, menu|spicy=épicé|hungry=affamé|to order=commander|dessert=dessert",
+d:"A:Good evening. Are you ready to order?=Bonsoir. Êtes-vous prêt à commander ?|B:Yes. I'd like the chicken with rice, please.=Oui. Je voudrais le poulet avec du riz, s'il vous plaît.|A:Would you like something to drink?=Voulez-vous boire quelque chose ?|B:Some water, please. Is the chicken spicy?=De l'eau, s'il vous plaît. Le poulet est-il épicé ?|A:A little. Is that okay?=Un peu. Ça vous va ?|B:That's perfect, thank you.=C'est parfait, merci.",
+c:["What does the customer drink?|Water|Wine|Coffee","Is the chicken spicy?|A little|Not at all|Very much"],
+q:["I'd like ___ water, please.|some|any|a","We don't have ___ bread.|any|some|a","Is there ___ milk?|any|a|many","Can I have ___ apple?|an|a|any","How ___ rice do you want?|much|many|any","Pour commander poliment, on dit :|I'd like the chicken, please|I want chicken|Give me the chicken"],
+p:["Can I have the bill please=Puis-je avoir l'addition, s'il vous plaît ?","I would like some water=Je voudrais de l'eau","We do not have any bread=Nous n'avons pas de pain","Is the chicken spicy=Le poulet est-il épicé ?"]},
+{t:"En ville",g:"There is, there are et les lieux",r:"There is + singulier, there are + pluriel. Lieux : in, on, at, next to, opposite.",x:["There is a bank = il y a une banque. There are two shops = il y a deux magasins.","In = dans, on = sur, next to = à côté de, opposite = en face de, between = entre.","Pour diriger : Turn left, turn right, go straight on.","Question : Is there a station near here?"],
+v:"street=rue|station=gare|left=gauche|right=droite|straight on=tout droit|near=près de|far=loin|shop=magasin|next to=à côté de|opposite=en face de",
+d:"A:Excuse me, is there a station near here?=Excusez-moi, y a-t-il une gare près d'ici ?|B:Yes. Go straight on, then turn left.=Oui. Allez tout droit, puis tournez à gauche.|A:Is it far?=C'est loin ?|B:No, five minutes on foot. It's opposite the bank.=Non, cinq minutes à pied. C'est en face de la banque.|A:Thank you very much.=Merci beaucoup.",
+c:["Where is the station?|Opposite the bank|Next to the shop|Behind the bank","How long does it take?|Five minutes|Fifteen minutes|One hour"],
+q:["There ___ two shops in this street.|are|is|be","___ there a bank near here?|Is|Are|Does","The keys are ___ the table.|on|in|at","The bank is ___ the shop and the station.|between|next|opposite","There ___ any buses today.|aren't|isn't|not","« Tournez à droite » se dit :|Turn right|Turn left|Go straight on"],
+p:["Is there a station near here=Y a-t-il une gare près d'ici ?","Turn left after the bank=Tournez à gauche après la banque","There are two shops in my street=Il y a deux magasins dans ma rue","The station is not far=La gare n'est pas loin"]},
+{t:"Ce qui se passe",g:"Le présent continu et « can »",r:"Am / is / are + verbe en -ing pour maintenant. Can + verbe sans « to ».",x:["Pour une action en cours : I'm working now = je suis en train de travailler.","Compare : I work every day (habitude) et I'm working now (maintenant).","Can = pouvoir ou savoir faire : I can swim. Négation : I can't.","Après can, jamais de to ni de -s : she can drive."],
+v:"now=maintenant|to wait=attendre|to cook=cuisiner|to drive=conduire|to swim=nager|to help=aider|to talk=parler|phone=téléphone|busy=occupé|outside=dehors",
+d:"A:Hi, are you busy?=Salut, tu es occupé ?|B:Yes, I'm cooking. Can I call you later?=Oui, je cuisine. Je peux t'appeler plus tard ?|A:Sure. Is Tom at home?=Bien sûr. Tom est à la maison ?|B:Yes, but he's talking on the phone.=Oui, mais il est au téléphone.|A:Okay. I'm waiting outside. Can you open the door?=D'accord. J'attends dehors. Tu peux ouvrir la porte ?",
+c:["What is Tom doing?|Talking on the phone|Cooking|Sleeping","Where is the first person?|Outside|In the kitchen|At work"],
+q:["Look! He ___ now.|is cooking|cooks|cook","She can ___ very well.|swim|to swim|swims","I ___ for you outside.|am waiting|waiting|waits","___ you help me, please?|Can|Are|Does","They ___ TV at the moment.|are watching|watch|is watching","He usually ___, but today he is walking.|drives|is driving|drive"],
+p:["I am waiting outside=J'attends dehors","Can you help me please=Peux-tu m'aider, s'il te plaît ?","He is talking on the phone=Il est au téléphone","She can drive but she cannot swim=Elle sait conduire mais elle ne sait pas nager"]}]},
+{n:"A2",s:"Élémentaire",u:[
+{t:"Le week-end dernier",g:"Le prétérit",r:"Verbes réguliers : + ed. Irréguliers à apprendre. Négation et question avec did + verbe de base.",x:["Pour une action terminée à un moment précis : yesterday, last week, in 2020.","Régulier : work → worked. Irrégulier : go → went, see → saw, buy → bought.","Négation : I didn't go. Question : Did you go? Le verbe revient à sa forme de base.","To be : I was, you were, she was, they were."],
+v:"yesterday=hier|last week=la semaine dernière|to stay=rester|to visit=visiter|bought=acheta (buy)|went=alla (go)|saw=vit (see)|ate=mangea (eat)|ago=il y a (temps)|weather=météo",
+d:"A:How was your weekend?=Comment était ton week-end ?|B:Great! We went to the coast.=Super ! Nous sommes allés à la côte.|A:Did you swim?=Vous avez nagé ?|B:No, the water was too cold. But we ate fish and bought some presents.=Non, l'eau était trop froide. Mais on a mangé du poisson et acheté des cadeaux.|A:I stayed at home. It rained all day.=Moi, je suis resté à la maison. Il a plu toute la journée.",
+c:["Why didn't they swim?|The water was too cold|It rained|They were tired","What did they buy?|Presents|Fish|A house"],
+q:["We ___ to the beach yesterday.|went|go|gone","Did you ___ the film?|see|saw|seen","I ___ buy anything.|didn't|don't|wasn't","They ___ at home last night.|were|was|did","She ___ in Paris two years ago.|worked|works|has worked","He ___ his keys last week.|lost|lose|losed"],
+p:["We went to the coast last week=Nous sommes allés à la côte la semaine dernière","I did not see your message=Je n'ai pas vu ton message","Did you buy the tickets=As-tu acheté les billets ?","It was very cold yesterday=Il faisait très froid hier"]},
+{t:"Projets d'avenir",g:"Going to et will",r:"Going to = projet déjà décidé. Will = décision immédiate, promesse ou prédiction.",x:["Projet : I'm going to open a shop next year.","Décision sur le moment : The phone is ringing. I'll answer it!","Promesse ou avis : I'll help you. I think it will rain.","Négation de will : won't. Un rendez-vous fixé se dit souvent au présent continu : I'm meeting Tom tomorrow."],
+v:"tomorrow=demain|next year=l'année prochaine|plan=projet|to travel=voyager|to hope=espérer|maybe=peut-être|soon=bientôt|to open=ouvrir|to move=déménager|to promise=promettre",
+d:"A:What are you going to do this summer?=Que vas-tu faire cet été ?|B:We're going to travel to Scotland.=Nous allons voyager en Écosse.|A:Lovely! Do you have a hotel?=Super ! Vous avez un hôtel ?|B:Not yet.=Pas encore.|A:My cousin lives there. I'll give you his number.=Mon cousin vit là-bas. Je te donnerai son numéro.|B:Thanks! I'll call him tonight.=Merci ! Je l'appellerai ce soir.",
+c:["Where are they going to travel?|To Scotland|To Ireland|To Spain","Who lives there?|A cousin|A brother|A friend"],
+q:["We've decided. We ___ move to Ghent.|are going to|will to|going","It's heavy. Wait, I ___ help you!|'ll|'m going|am","I think it ___ rain tomorrow.|will|is|does","She isn't ___ to come.|going|will|go","Don't worry, I ___ forget.|won't|don't|am not","What ___ you going to do?|are|will|do"],
+p:["I am going to travel next year=Je vais voyager l'année prochaine","I will call you tomorrow=Je t'appellerai demain","She is not going to move=Elle ne va pas déménager","I think it will rain=Je pense qu'il va pleuvoir"]},
+{t:"Comparer et acheter",g:"Comparatif et superlatif",r:"Mot court : cheaper, the cheapest. Mot long : more expensive, the most expensive.",x:["Mot court : + er than. This shop is cheaper than that one.","Mot long : more ... than. It's more expensive than yours.","Superlatif : the cheapest, the most expensive.","Irréguliers : good → better → the best ; bad → worse → the worst. Égalité : as big as."],
+v:"cheap=bon marché|expensive=cher|size=taille|to try on=essayer (un vêtement)|price=prix|shirt=chemise|shoes=chaussures|receipt=ticket de caisse|better=mieux, meilleur|worse=pire",
+d:"A:Can I try on these shoes?=Je peux essayer ces chaussures ?|B:Of course. What size are you?=Bien sûr. Quelle est votre pointure ?|A:Forty-two. Do you have anything cheaper?=Quarante-deux. Vous avez quelque chose de moins cher ?|B:These are cheaper, but the black ones are more comfortable.=Celles-ci sont moins chères, mais les noires sont plus confortables.|A:You're right. The black ones are the best.=Vous avez raison. Les noires sont les meilleures.",
+c:["What does the customer buy?|Shoes|A shirt|A coat","Which ones are the best?|The black ones|The cheaper ones|The brown ones"],
+q:["This shirt is ___ than that one.|cheaper|more cheap|cheapest","It's the ___ expensive shop in town.|most|more|best","My English is ___ than before.|better|gooder|best","Today is ___ than yesterday.|worse|badder|worst","She is as tall ___ her brother.|as|than|that","This is the ___ street in the city.|oldest|older|most old"],
+p:["This shop is cheaper than the other=Ce magasin est moins cher que l'autre","These shoes are too expensive=Ces chaussures sont trop chères","Can I try on this shirt=Puis-je essayer cette chemise ?","It is the best price in town=C'est le meilleur prix en ville"]},
+{t:"Chez le médecin",g:"Should, must, have to",r:"Should = conseil. Must / have to = obligation. Mustn't = interdit. Don't have to = pas obligé.",x:["Conseil : You should rest = tu devrais te reposer.","Obligation : You must stop, I have to work tomorrow.","Attention : you mustn't = c'est interdit ; you don't have to = ce n'est pas nécessaire.","Après should et must, pas de to."],
+v:"headache=mal de tête|fever=fièvre|sick=malade|to rest=se reposer|medicine=médicament|appointment=rendez-vous|to hurt=faire mal|cough=toux|chemist=pharmacie|to feel=se sentir",
+d:"A:What's the matter?=Qu'est-ce qui ne va pas ?|B:I have a headache and I feel very tired.=J'ai mal à la tête et je me sens très fatigué.|A:Do you have a fever?=Avez-vous de la fièvre ?|B:No, just a cough.=Non, juste de la toux.|A:You should rest for two days. You don't have to stay in bed.=Vous devriez vous reposer deux jours. Vous n'êtes pas obligé de rester au lit.|B:Do I have to come back?=Dois-je revenir ?|A:Only if you feel worse.=Seulement si vous vous sentez plus mal.",
+c:["What does the doctor advise?|To rest for two days|To stay in bed for a week|To go to hospital","Does the patient have a fever?|No|Yes|A little"],
+q:["You look tired. You ___ rest.|should|must to|have","I ___ to work tomorrow.|have|must|should","You ___ smoke here. It's forbidden.|mustn't|don't have to|shouldn't to","It's free. You ___ pay.|don't have to|mustn't|haven't","She should ___ a doctor.|see|to see|sees","___ I have to come back?|Do|Must|Should"],
+p:["You should see a doctor=Tu devrais voir un médecin","I have to work tomorrow=Je dois travailler demain","My back hurts=J'ai mal au dos","You do not have to pay=Tu n'es pas obligé de payer"]},
+{t:"Expériences",g:"Le present perfect",r:"Have / has + participe passé : une expérience ou un résultat, sans date précise.",x:["I have visited Rome = j'ai (déjà) visité Rome. On ne dit pas quand.","Dès qu'il y a une date, prends le prétérit : I visited Rome in 2019.","Ever = déjà (question), never = jamais, already = déjà, yet = encore / déjà en fin de phrase.","For = depuis (durée), since = depuis (point de départ) : for two years, since 2020."],
+v:"ever=déjà (question)|already=déjà (affirmation)|not yet=pas encore|since=depuis (date)|for=depuis (durée)|abroad=à l'étranger|trip=voyage|been=été (be)|done=fait (do)|flight=vol",
+d:"A:Have you ever been to New York?=Es-tu déjà allé à New York ?|B:Yes, I have. I went there in 2018.=Oui. J'y suis allé en 2018.|A:I've never been to America.=Je ne suis jamais allé en Amérique.|B:Have you travelled a lot?=Tu as beaucoup voyagé ?|A:In Europe, yes. I've lived in Spain and Italy.=En Europe, oui. J'ai vécu en Espagne et en Italie.",
+c:["When was the trip to New York?|In 2018|In 2008|Last year","Where has the first person lived?|Spain and Italy|America|France and Spain"],
+q:["Have you ever ___ to London?|been|went|be","I ___ her last week.|saw|have seen|seen","She has lived here ___ 2020.|since|for|ago","We have worked here ___ ten years.|for|since|from","He ___ finished yet.|hasn't|didn't|isn't","I have ___ done my homework.|already|yet|ever"],
+p:["Have you ever been abroad=Es-tu déjà allé à l'étranger ?","I have never seen this film=Je n'ai jamais vu ce film","She has worked here for two years=Elle travaille ici depuis deux ans","We have already eaten=Nous avons déjà mangé"]},
+{t:"Raconter une histoire",g:"Le prétérit continu",r:"Was / were + -ing pour le décor, prétérit simple pour l'événement qui arrive.",x:["I was driving when the phone rang = je conduisais quand le téléphone a sonné.","While introduit l'action longue, when l'événement court.","While I was cooking, he arrived.","Pour enchaîner : first, then, after that, suddenly, finally."],
+v:"while=pendant que|suddenly=soudain|then=ensuite|finally=finalement|accident=accident|to happen=arriver, se passer|to fall=tomber|road=route|loud=bruyant|to run=courir",
+d:"A:What happened to your arm?=Qu'est-il arrivé à ton bras ?|B:I fell while I was running.=Je suis tombé en courant.|A:Oh no! Where were you?=Oh non ! Tu étais où ?|B:In the park. A dog suddenly ran in front of me.=Dans le parc. Un chien a soudain couru devant moi.|A:Was the dog okay?=Le chien allait bien ?|B:Yes, it was fine. I wasn't!=Oui, très bien. Moi, non !",
+c:["What was the person doing?|Running|Driving|Cooking","Why did the person fall?|Because of a dog|Because of the rain|Because of a car"],
+q:["I ___ when you called.|was sleeping|slept|am sleeping","While they ___, it started to rain.|were walking|walked|are walking","She was cooking when he ___.|arrived|was arriving|arrives","What ___ you doing at eight?|were|was|did","He ___ his leg while he was skiing.|broke|was breaking|breaks","___ I was driving, I saw an accident.|While|During|For"],
+p:["I was driving when you called=Je conduisais quand tu as appelé","What were you doing yesterday=Que faisais-tu hier ?","He fell while he was running=Il est tombé en courant","Suddenly the lights went out=Soudain, les lumières se sont éteintes"]}]},
+{n:"B1",s:"Intermédiaire",u:[
+{t:"Le travail",g:"Present perfect simple ou continu",r:"Have been + -ing insiste sur la durée. Have + participe insiste sur le résultat.",x:["Durée, activité encore en cours : I've been working here for five years.","Résultat, quantité : I've written three reports today.","How long have you been waiting? = depuis combien de temps attends-tu ?","Avec know, be, like, own : toujours la forme simple. I've known him for years."],
+v:"staff=personnel|to hire=embaucher|manager=responsable|skill=compétence|salary=salaire|deadline=échéance|meeting=réunion|to apply for=postuler à|experience=expérience|to be in charge of=être responsable de",
+d:"A:How long have you been working in this company?=Depuis combien de temps travaillez-vous dans cette société ?|B:For six years. I've been a manager since March.=Depuis six ans. Je suis responsable depuis mars.|A:What are you in charge of?=De quoi êtes-vous responsable ?|B:The staff. I've hired twelve people this year.=Du personnel. J'ai embauché douze personnes cette année.|A:That's impressive. Why are you applying for this job?=Impressionnant. Pourquoi postulez-vous à ce poste ?|B:I'd like a new challenge.=J'aimerais un nouveau défi.",
+c:["How many people has the candidate hired?|Twelve|Six|Two","Why is the candidate applying?|For a new challenge|For more money|To work closer to home"],
+q:["I ___ here since nine o'clock.|have been waiting|am waiting|wait","She ___ three emails so far.|has written|has been writing|writes","How long ___ you known him?|have|do|are","It ___ all day. The streets are wet.|has been raining|is raining|rains","I've ___ this car for years.|had|been having|have","They've been working ___ six hours.|for|since|during"],
+p:["How long have you been waiting=Depuis combien de temps attends-tu ?","I have known him for years=Je le connais depuis des années","She has hired three people this month=Elle a embauché trois personnes ce mois-ci","We have been working since eight=Nous travaillons depuis huit heures"]},
+{t:"Si j'avais le choix",g:"Conditionnels 0, 1 et 2",r:"If + présent → will (possible). If + prétérit → would (imaginaire). Jamais will ni would juste après if.",x:["Vérité générale : If you heat ice, it melts.","Possible : If it rains, we'll stay at home.","Imaginaire : If I had more time, I would learn Spanish.","On dit souvent If I were you, I would... = à ta place, je..."],
+v:"to win=gagner|to save=économiser|to borrow=emprunter|to lend=prêter|unless=à moins que|choice=choix|advice=conseil|worth=qui vaut|to afford=avoir les moyens de|risk=risque",
+d:"A:If you won a million euros, what would you do?=Si tu gagnais un million d'euros, que ferais-tu ?|B:I'd buy a house by the sea. What about you?=J'achèterais une maison au bord de la mer. Et toi ?|A:I'd save half and travel with the rest.=J'en épargnerais la moitié et je voyagerais avec le reste.|B:Would you stop working?=Tu arrêterais de travailler ?|A:No, I'd be bored. But if I get tired, I'll take a long holiday!=Non, je m'ennuierais. Mais si je suis fatigué, je prendrai de longues vacances !",
+c:["What would the second person buy?|A house by the sea|A car|A restaurant","Would the first person stop working?|No|Yes|Maybe next year"],
+q:["If I ___ you, I'd accept.|were|am|would be","If it rains, we ___ at home.|will stay|would stay|stayed","If she had time, she ___ more.|would read|will read|reads","We'll be late ___ we leave now.|unless|if|when","If you ___ hard, you'll pass.|study|will study|studied","What would you do if you ___ your job?|lost|lose|would lose"],
+p:["If I were you I would accept=À ta place, j'accepterais","If it rains we will stay at home=S'il pleut, nous resterons à la maison","I cannot afford a new car=Je n'ai pas les moyens d'acheter une nouvelle voiture","Can you give me some advice=Peux-tu me donner des conseils ?"]},
+{t:"Voyager",g:"Used to et les verbes à particule",r:"Used to + verbe = habitude passée. Be used to + -ing = avoir l'habitude.",x:["I used to live in Namur = avant, j'habitais à Namur (plus maintenant).","Négation : I didn't use to like fish.","Ne confonds pas : I'm used to driving at night = j'ai l'habitude de conduire la nuit.","Une particule change le sens du verbe : take off = décoller, give up = abandonner, look for = chercher."],
+v:"to take off=décoller|to check in=s'enregistrer|to look for=chercher|to give up=abandonner|delay=retard|luggage=bagages|to miss=rater, manquer|to pick up=aller chercher|abroad=à l'étranger|customs=douane",
+d:"A:Has our plane taken off yet?=Notre avion a-t-il déjà décollé ?|B:No, there's a two-hour delay.=Non, il y a deux heures de retard.|A:I used to love flying. Now I hate airports.=Avant, j'adorais prendre l'avion. Maintenant, je déteste les aéroports.|B:I'm used to waiting. I travel every month.=J'ai l'habitude d'attendre. Je voyage tous les mois.|A:Who's picking you up?=Qui vient te chercher ?|B:My brother, if he doesn't give up!=Mon frère, s'il n'abandonne pas !",
+c:["How long is the delay?|Two hours|One hour|Three hours","Who is used to waiting?|The second person|The first person|The brother"],
+q:["I ___ smoke, but I stopped.|used to|am used to|use to","She is used to ___ early.|getting up|get up|got up","The plane took ___ at noon.|off|up|out","I'm looking ___ my keys.|for|at|after","Don't give ___! You're nearly there.|up|off|in to","Did you ___ live here?|use to|used to|using to"],
+p:["I used to live in London=Avant, j'habitais à Londres","I am looking for my luggage=Je cherche mes bagages","The plane took off two hours late=L'avion a décollé avec deux heures de retard","She is used to working at night=Elle a l'habitude de travailler la nuit"]},
+{t:"Fait par qui ?",g:"Le passif",r:"To be (au bon temps) + participe passé. L'auteur de l'action vient avec « by ».",x:["Présent : The rooms are cleaned every day.","Passé : The house was built in 1920.","Avec un modal : It must be finished today. Futur : It will be delivered.","Le passif traduit souvent notre « on » : I was told = on m'a dit."],
+v:"to build=construire|to deliver=livrer|to steal=voler (dérober)|to repair=réparer|order=commande|damaged=abîmé|supplier=fournisseur|to check=vérifier|goods=marchandises|to refund=rembourser",
+d:"A:Good morning. My order was delivered yesterday, but two boxes are damaged.=Bonjour. Ma commande a été livrée hier, mais deux cartons sont abîmés.|B:I'm sorry to hear that. Were they checked by the driver?=J'en suis désolé. Ont-ils été vérifiés par le chauffeur ?|A:No, they weren't.=Non.|B:They will be replaced tomorrow.=Ils seront remplacés demain.|A:Can I be refunded instead?=Est-ce que je peux plutôt être remboursé ?|B:Yes. The money will be sent this week.=Oui. L'argent sera envoyé cette semaine.",
+c:["What is the problem?|Two boxes are damaged|The order is late|The price is wrong","What does the customer ask for?|A refund|A discount|A new driver"],
+q:["This house ___ in 1920.|was built|built|is built","The rooms ___ every day.|are cleaned|clean|is cleaned","The goods will ___ tomorrow.|be delivered|deliver|delivered","My car was stolen ___ night.|last|by|at","The book was written ___ a doctor.|by|from|of","« On m'a dit » se dit :|I was told|One told me|I have said"],
+p:["The order was delivered yesterday=La commande a été livrée hier","My phone has been stolen=On m'a volé mon téléphone","It must be repaired today=Il faut que ce soit réparé aujourd'hui","The house was built in the city centre=La maison a été construite au centre-ville"]},
+{t:"Donner son avis",g:"Les pronoms relatifs",r:"Who = personnes, which = choses, that = les deux, whose = dont, where = lieu.",x:["The man who called me. The film which I saw.","That remplace who ou which quand l'information est indispensable.","On peut supprimer le pronom complément : the film (that) I saw.","Pour donner ton avis : In my opinion, I agree with you, I'm not sure about that."],
+v:"to agree=être d'accord|opinion=avis|however=cependant|although=bien que|to improve=améliorer|issue=problème, question|to suggest=suggérer|reason=raison|true=vrai|on the other hand=d'un autre côté",
+d:"A:Do you think people who work from home are happier?=Penses-tu que les gens qui travaillent chez eux sont plus heureux ?|B:In my opinion, yes. They save time.=À mon avis, oui. Ils gagnent du temps.|A:I'm not sure I agree. My sister, who works at home, feels lonely.=Je ne suis pas sûr d'être d'accord. Ma sœur, qui travaille chez elle, se sent seule.|B:That's true. On the other hand, she can see her children more.=C'est vrai. D'un autre côté, elle peut voir ses enfants davantage.|A:Good point.=Bien vu.",
+c:["How does the sister feel?|Lonely|Happier|Angry","What does the second person think?|Working from home saves time|Offices are better|Children are noisy"],
+q:["The woman ___ called you is my boss.|who|which|whose","This is the town ___ I was born.|where|which|who","The man ___ car was stolen is angry.|whose|who|that","The film ___ I saw was great.|that|who|whose","___ it was late, she kept working.|Although|However|Because","I agree ___ you.|with|to|at"],
+p:["I agree with you=Je suis d'accord avec toi","In my opinion it is too expensive=À mon avis, c'est trop cher","The man who called is my neighbour=L'homme qui a appelé est mon voisin","This is the town where I was born=C'est la ville où je suis né"]},
+{t:"Il a dit que",g:"Le discours indirect",r:"On recule d'un temps : present → past, will → would, can → could.",x:["« I'm tired » → He said he was tired.","« I will call » → She said she would call.","Say something, mais tell someone something : He told me that...","Question rapportée : pas d'inversion. He asked where I lived."],
+v:"to say=dire (quelque chose)|to tell=dire à quelqu'un|to ask=demander|to answer=répondre|to complain=se plaindre|to explain=expliquer|truth=vérité|to lie=mentir|to warn=avertir|news=nouvelles",
+d:"A:Did you speak to the customer?=As-tu parlé au client ?|B:Yes. She said the food was cold.=Oui. Elle a dit que la nourriture était froide.|A:What did you tell her?=Que lui as-tu dit ?|B:I told her we would refund her.=Je lui ai dit que nous la rembourserions.|A:Was she happy?=Elle était contente ?|B:She said she might come back.=Elle a dit qu'elle reviendrait peut-être.",
+c:["What was the problem?|The food was cold|The bill was wrong|The staff were rude","What did he promise?|A refund|A free meal|A discount"],
+q:["He said he ___ tired.|was|is|be","She ___ me she was ill.|told|said|asked to","They said they ___ call back.|would|will|can","He asked me where I ___.|lived|did live|do I live","She said she ___ swim.|could|can|cans","I ___ that it was impossible.|said|told|asked"],
+p:["She said she was tired=Elle a dit qu'elle était fatiguée","He told me the truth=Il m'a dit la vérité","They asked me where I lived=Ils m'ont demandé où j'habitais","The customer complained about the food=Le client s'est plaint de la nourriture"]}]},
+{n:"B2",s:"Avancé",u:[
+{t:"Regrets et reproches",g:"Conditionnel 3 et « should have »",r:"If + had + participe → would have + participe : on imagine un autre passé.",x:["If I had known, I would have come = si j'avais su, je serais venu.","Conséquence actuelle : If I had studied, I would have a better job now.","Reproche : You should have told me = tu aurais dû me le dire.","Souhait : I wish I had more time (maintenant) ; I wish I had listened (passé)."],
+v:"to regret=regretter|mistake=erreur|to blame=reprocher, accuser|fault=faute|to avoid=éviter|to realise=se rendre compte|wise=sage|opportunity=occasion|to waste=gaspiller|consequence=conséquence",
+d:"A:You look upset. What's wrong?=Tu as l'air contrarié. Qu'est-ce qui ne va pas ?|B:I turned down the offer, and now I regret it.=J'ai refusé l'offre, et maintenant je le regrette.|A:You should have talked to me first.=Tu aurais dû m'en parler d'abord.|B:I know. If I had waited a day, I would have accepted.=Je sais. Si j'avais attendu un jour, j'aurais accepté.|A:Don't blame yourself. Call them and explain.=Ne t'en veux pas. Appelle-les et explique.|B:I wish I'd thought of that.=J'aurais dû y penser.",
+c:["What does he regret?|Turning down an offer|Accepting a job|Losing money","What is the advice?|To call them and explain|To wait a day|To forget it"],
+q:["If I had known, I ___ come.|would have|will have|had","You ___ have told me earlier.|should|must to|ought","I wish I ___ harder at school.|had worked|worked have|would work","If she ___ left earlier, she wouldn't have missed the train.|had|has|would have","I wish I ___ more free time now.|had|have|had had","If he had saved money, he ___ rich now.|would be|will be|would have"],
+p:["If I had known I would have come=Si j'avais su, je serais venu","You should have told me=Tu aurais dû me le dire","I wish I had more time=J'aimerais avoir plus de temps","It was not your fault=Ce n'était pas ta faute"]},
+{t:"Négocier",g:"Gérondif ou infinitif",r:"-ing après avoid, mind, suggest, look forward to. To + verbe après agree, refuse, afford, manage.",x:["Suivis de -ing : enjoy, avoid, suggest, consider, mind, et toute préposition.","Suivis de to : agree, refuse, offer, manage, decide, afford.","Le sens change : I stopped smoking (j'ai arrêté de fumer), I stopped to smoke (je me suis arrêté pour fumer).","Look forward to + -ing : I look forward to hearing from you."],
+v:"agreement=accord|to negotiate=négocier|discount=remise|offer=offre|to refuse=refuser|terms=conditions|to sign=signer|to compromise=faire un compromis|profit=bénéfice|to look forward to=attendre avec impatience",
+d:"A:We're considering signing, but the price is still too high.=Nous envisageons de signer, mais le prix est encore trop élevé.|B:I can offer you a five percent discount.=Je peux vous offrir une remise de cinq pour cent.|A:Would you mind going up to eight?=Cela vous dérangerait-il d'aller jusqu'à huit ?|B:Only if you agree to sign for two years.=Seulement si vous acceptez de signer pour deux ans.|A:Let me talk to my partner. I'd suggest meeting again on Friday.=Laissez-moi en parler à mon associé. Je propose de nous revoir vendredi.|B:Perfect. I look forward to it.=Parfait. Je m'en réjouis.",
+c:["What discount does the buyer want?|Eight percent|Five percent|Two percent","What is the condition?|A two-year contract|Paying in cash|Signing today"],
+q:["He agreed ___ the contract.|to sign|signing|sign","Would you mind ___ the door?|closing|to close|close","I look forward to ___ you.|meeting|meet|have met","She refused ___ more.|to pay|paying|pay","I suggest ___ until Monday.|waiting|to wait|to waiting","We managed ___ a good price.|to get|getting|get"],
+p:["I look forward to meeting you=Je me réjouis de vous rencontrer","They refused to sign the agreement=Ils ont refusé de signer l'accord","Would you mind waiting a moment=Cela vous dérangerait-il d'attendre un instant ?","We managed to get a discount=Nous avons réussi à obtenir une remise"]},
+{t:"Hypothèses",g:"Les modaux de déduction",r:"Must = sûrement, might / could = peut-être, can't = impossible. Au passé : + have + participe.",x:["She must be tired = elle doit être fatiguée.","He might be at work = il est peut-être au travail.","That can't be true = ça ne peut pas être vrai.","Passé : He must have forgotten = il a dû oublier. She can't have left = elle ne peut pas être partie."],
+v:"clue=indice|evidence=preuve(s)|likely=probable|to guess=deviner|to doubt=douter|obvious=évident|to disappear=disparaître|suspicious=méfiant, suspect|to wonder=se demander|unlikely=peu probable",
+d:"A:Where's Daniel? He's never late.=Où est Daniel ? Il n'est jamais en retard.|B:He might be stuck in traffic.=Il est peut-être coincé dans les embouteillages.|A:He can't be. He comes by train.=Impossible. Il vient en train.|B:Then he must have missed it.=Alors il a dû le rater.|A:He would have called. I wonder if he's lost his phone.=Il aurait appelé. Je me demande s'il a perdu son téléphone.|B:Look, there he is!=Regarde, le voilà !",
+c:["How does Daniel travel?|By train|By car|By bus","What do they think about his phone?|He may have lost it|It is broken|He sold it"],
+q:["The lights are on. They ___ be at home.|must|can't|mustn't","He ___ have forgotten. He never forgets!|can't|must|should","I'm not sure. She ___ be ill.|might|must|can't","It's wet outside. It must ___ rained.|have|has|be","That ___ be Tom. He's in Spain!|can't|must|might","They could ___ missed the bus.|have|had|to have"],
+p:["He must have forgotten the meeting=Il a dû oublier la réunion","She might be at work=Elle est peut-être au travail","That cannot be true=Ça ne peut pas être vrai","I wonder where he is=Je me demande où il est"]},
+{t:"L'actualité",g:"Passif impersonnel et « have something done »",r:"It is said that... / He is said to... Et have + objet + participe = faire faire.",x:["It is believed that prices will rise = on pense que les prix vont monter.","Autre tournure : Prices are expected to rise.","I had my car repaired = j'ai fait réparer ma voiture (par quelqu'un).","Compare : I repaired my car = je l'ai réparée moi-même."],
+v:"headline=gros titre|to increase=augmenter|to decrease=diminuer|government=gouvernement|law=loi|survey=enquête, sondage|growth=croissance|shortage=pénurie|average=moyenne|to expect=s'attendre à",
+d:"A:Have you seen the headlines? Food prices are expected to rise again.=As-tu vu les titres ? On s'attend à une nouvelle hausse des prix alimentaires.|B:Again? By how much?=Encore ? De combien ?|A:It's said that the average will be four percent.=On dit que la moyenne sera de quatre pour cent.|B:That will hurt small businesses.=Cela va faire mal aux petites entreprises.|A:According to a survey, half of them have already increased their prices.=Selon une enquête, la moitié ont déjà augmenté leurs prix.",
+c:["What is expected to rise?|Food prices|Taxes|Salaries","How many small businesses have raised prices?|Half of them|All of them|Four percent"],
+q:["Prices are expected ___ rise.|to|that|for","It is ___ that he left the country.|believed|believing|believe","I had my car ___ yesterday.|repaired|repair|to repair","He is said ___ very rich.|to be|being|that he is","She's having her hair ___.|cut|cutting|to cut","___ to a survey, people work more.|According|Following|Depending"],
+p:["Prices are expected to rise=On s'attend à une hausse des prix","I had my car repaired=J'ai fait réparer ma voiture","It is said that he is very rich=On dit qu'il est très riche","There is a shortage of staff=Il y a une pénurie de personnel"]},
+{t:"Convaincre",g:"Connecteurs et concession",r:"Despite + nom ou -ing. Although + phrase. Therefore = donc. Whereas = tandis que.",x:["Although it was expensive, we bought it.","Despite the price, we bought it. In spite of est équivalent.","Cause : because of + nom, due to. Conséquence : therefore, as a result.","Pour ajouter : moreover, in addition. Pour nuancer : nevertheless, to some extent."],
+v:"despite=malgré|therefore=donc, par conséquent|whereas=tandis que|moreover=de plus|nevertheless=néanmoins|to convince=convaincre|benefit=avantage|drawback=inconvénient|to achieve=atteindre, réussir|reliable=fiable",
+d:"A:Despite the cost, I believe we should open a second shop.=Malgré le coût, je crois que nous devrions ouvrir un deuxième magasin.|B:What are the benefits?=Quels sont les avantages ?|A:More customers. Moreover, our suppliers would give us better prices.=Plus de clients. De plus, nos fournisseurs nous feraient de meilleurs prix.|B:The main drawback is the staff. It's hard to find reliable people.=Le principal inconvénient, c'est le personnel. C'est dur de trouver des gens fiables.|A:That's true. Therefore, we should start hiring now.=C'est vrai. Il faut donc commencer à embaucher maintenant.",
+c:["What is the main drawback?|Finding reliable staff|The rent|The suppliers","What do they decide to do first?|Start hiring|Close the shop|Change supplier"],
+q:["___ the rain, we went out.|Despite|Although|However","___ it was raining, we went out.|Although|Despite|In spite","He was ill. ___, he stayed at home.|Therefore|Whereas|Despite","She likes tea, ___ he prefers coffee.|whereas|despite|therefore","The delay is due ___ the weather.|to|of|for","In spite of ___ tired, she finished.|being|be|she was"],
+p:["Despite the cost we should try=Malgré le coût, nous devrions essayer","Although it was late we kept working=Bien qu'il soit tard, nous avons continué à travailler","It is hard to find reliable people=C'est difficile de trouver des gens fiables","The main drawback is the price=Le principal inconvénient est le prix"]},
+{t:"Parler avec style",g:"Inversion, emphase et expressions",r:"Après never, rarely, not only en tête de phrase, on inverse : Never have I seen...",x:["Inversion : Never have I seen such a mess. Not only is he late, but he forgot the keys.","Emphase : What I need is time. It was Tom who called.","Do pour insister : I do like it = si, je l'aime vraiment.","Expressions : once in a blue moon = très rarement, a piece of cake = un jeu d'enfant."],
+v:"a piece of cake=un jeu d'enfant|once in a blue moon=très rarement|to call it a day=s'arrêter là pour aujourd'hui|to break the ice=briser la glace|to get along with=bien s'entendre avec|to put off=reporter|to figure out=comprendre, trouver|to run out of=être à court de|rarely=rarement|on purpose=exprès",
+d:"A:How was the presentation?=Comment était la présentation ?|B:A piece of cake! Never have I felt so relaxed.=Un jeu d'enfant ! Je ne me suis jamais senti aussi détendu.|A:What broke the ice?=Qu'est-ce qui a brisé la glace ?|B:It was your joke that helped. But we ran out of time.=C'est ta blague qui a aidé. Mais nous avons manqué de temps.|A:So the questions were put off?=Donc les questions ont été reportées ?|B:Yes, until Monday. Let's call it a day.=Oui, à lundi. Arrêtons-nous là pour aujourd'hui.",
+c:["How did the presentation go?|Very well|Badly|It was cancelled","When will the questions be answered?|On Monday|Today|Never"],
+q:["Never ___ such a good meal.|have I eaten|I have eaten|I ate","Not only ___ late, but he was rude.|was he|he was|he is","___ I need is a holiday.|What|That|Which","It was Anna ___ found the solution.|who|which|what","We've run out ___ milk.|of|off|from","The meeting was put ___ until Friday.|off|out|up"],
+p:["We have run out of time=Nous n'avons plus de temps","What I need is a holiday=Ce dont j'ai besoin, c'est de vacances","I cannot figure it out=Je n'arrive pas à comprendre","He did it on purpose=Il l'a fait exprès"]}]}
+];
+/* Test de niveau : 6 questions par niveau, dont une à l'écoute (~) */
+const PLACE=[
+["My sister ___ a nurse.|is|are|be","He ___ coffee every morning.|drinks|drink|drinking","There ___ three chairs.|are|is|have","I don't have ___ money.|any|some|a","Can you ___ me?|help|to help|helping","~The station is next to the bank.|La gare est à côté de la banque|La gare est derrière la banque|La banque est loin de la gare"],
+["Yesterday we ___ to the cinema.|went|go|have gone","This car is ___ than mine.|more expensive|expensiver|most expensive","You ___ smoke. It's bad for you.|shouldn't|don't|haven't","I've never ___ to Rome.|been|went|gone to be","It rained while we ___.|were walking|walked|are walking","~I'm going to call you after the meeting.|Je vais t'appeler après la réunion|Je t'ai appelé après la réunion|Appelle-moi avant la réunion"],
+["If I ___ rich, I would travel.|were|am|would be","This bridge ___ in 1950.|was built|has built|built","She said she ___ tired.|was|is|has been being","I'm used to ___ early.|getting up|get up|got up","How long ___ here?|have you been working|are you working|do you work","~She told me that she would be late.|Elle m'a dit qu'elle serait en retard|Elle m'a dit d'être à l'heure|Je lui ai dit que j'étais en retard"],
+["If you had called, I ___ you.|would have helped|would help|had helped","___ the traffic, we arrived on time.|Despite|Although|However","I'm looking forward to ___ from you.|hearing|hear|heard","He isn't here. He ___ have left.|must|can|should to","I need to have my phone ___.|repaired|repair|repairing","~He shouldn't have turned down the offer.|Il n'aurait pas dû refuser l'offre|Il ne doit pas accepter l'offre|Il a eu raison de refuser l'offre"]];
+for(const l of DATA)for(const u of l.u){const pr=s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)]};u.v=u.v.split('|').map(pr);u.p=u.p.map(pr);u.d=u.d.split('|').map(s=>[s[0],...pr(s.slice(2))]);const m=s=>{const[a,...o]=s.split('|');return{t:a,o}};u.q=u.q.map(m);u.c=u.c.map(m)}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const I=(d,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SPK='<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>',BACK='<path d="M15 5l-7 7 7 7"/>',MIC='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+/* ---- sauvegarde ---- */
+const KEY='english-line-1',blank=()=>({ts:0,lv:0,unit:{},exam:{},cards:{},days:{},slow:false,placed:null});
+let S=blank(),remote=null,wr=Promise.resolve();
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
+function push(){if(remote){const c=JSON.parse(JSON.stringify(S));wr=wr.then(()=>remote.set(c)).catch(()=>{})}}
+(async()=>{try{const c=window.claude;if(!c?.use)return;const[db,us]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!us)return;const id=await us.id();if(!id)return;
+ const ref=db.doc('data/users/'+id+'/progress'),sn=await ref.get();if(!sn.exists&&sn.metadata?.fromCache)return;remote=ref;
+ if(sn.exists&&(sn.data().ts||0)>S.ts){S=Object.assign(blank(),JSON.parse(JSON.stringify(sn.data())));if(V.n!='quiz')draw()}else if(S.ts)push()}catch(e){}})();
+/* ---- audio ---- */
+let T=null,vs=[],run=0;
+try{window.claude?.use?.('tts').then(t=>T=t).catch(()=>{})}catch(e){}
+const synth=window.speechSynthesis,lv=()=>{vs=(synth?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).sort((a,b)=>(/GB/.test(b.lang)-/GB/.test(a.lang)))};
+if(synth){lv();synth.addEventListener?.('voiceschanged',lv)}
+let mt;function msg(t){$('#msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('#msg').textContent='',4500)}
+function hush(){run++;try{synth?.cancel()}catch(e){}try{T?.stop()}catch(e){}}
+async function say(lines,slow=S.slow){
+ if(typeof lines=='string')lines=[['A',lines]];hush();const me=run,rate=slow?.72:.95;
+ if(T){try{await T.speak(lines.map(l=>({text:l[1],voice:l[0]=='B'?'rounded':'airy',language:'en',rate})));return}catch(e){if(me!=run||e?.code=='busy')return}}
+ if(!synth)return msg("L'audio n'est pas disponible ici. Ouvre l'appli dans Chrome ou Safari.");
+ for(const l of lines){if(me!=run)return;await new Promise(ok=>{const u=new SpeechSynthesisUtterance(l[1]);u.lang='en-GB';u.rate=rate;if(!vs.length)lv();const v=l[0]=='B'?vs.find(x=>x!==vs[0]&&x.lang==vs[0]?.lang)||vs[0]:vs[0];if(v){u.voice=v;u.lang=v.lang}if(l[0]=='B')u.pitch=.8;
+  u.onend=ok;u.onerror=e=>{if(!/cancel|interrupt/.test(e.error))msg("Audio impossible. Vérifie le volume et la voix anglaise dans les réglages de synthèse vocale du GSM.");ok()};window._u=u;synth.speak(u)})}
+}
+const spk=(t,c='')=>`<button class="sp ${c}" data-a="say" data-x="${esc(t)}" aria-label="Écouter">${I(SPK,c?42:24)}</button>`;
+/* ---- questions ---- */
+const others=(list,r,n)=>shuf(list.filter(x=>x!==r)).slice(0,n);
+const mk={
+ g:(q,u)=>({k:'mc',sk:'Grammaire',h:'Choisis la bonne réponse',t:q.t,ok:q.o[0],o:shuf(q.o),r:u?.r}),
+ c:(q,u)=>({k:'mc',sk:'Écoute',h:'Écoute le dialogue, puis réponds',dl:u.d.map(l=>[l[0],l[1]]),t:q.t,ok:q.o[0],o:shuf(q.o)}),
+ va:(w,u)=>({k:'mc',sk:'Écoute',h:'Écoute et choisis la traduction',au:w[0],ok:w[1],o:shuf([w[1],...others(u.v.map(x=>x[1]),w[1],3)]),w}),
+ vf:(w,u)=>({k:'mc',sk:'Vocabulaire',h:'Comment dit-on en anglais ?',t:w[1],ok:w[0],o:shuf([w[0],...others(u.v.map(x=>x[0]),w[0],3)]),w}),
+ vw:(w)=>({k:'tx',sk:'Vocabulaire',h:'Écris en anglais',t:w[1],hint:'Commence par « '+w[0].replace(/^to /,'')[0]+' »',ok:w[0],w}),
+ pl:(p,u)=>({k:'mc',sk:'Écoute',h:'Écoute et choisis le sens',au:p[0],ok:p[1],o:shuf(u.p.map(x=>x[1])).slice(0,4)}),
+ po:(p)=>({k:'or',sk:'Écriture',h:'Remets la phrase dans l\'ordre',t:p[1],ok:p[0],tk:shuf(p[0].split(' '))}),
+ pd:(p)=>({k:'tx',sk:'Écriture',h:'Dictée : écris ce que tu entends',au:p[0],ok:p[0]}),
+ ps:(p)=>({k:'sp',sk:'Oral',h:'Dis cette phrase à voix haute',t:p[0],fr:p[1],ok:p[0]})};
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\bcan't\b/g,'cannot').replace(/\bcan not\b/g,'cannot').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/\b(he|she|it|that|what|there)'s\b/g,'$1 is').replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+const same=(a,b)=>{const f=s=>norm(s).replace(/^to /,'');return f(a)==f(b)};
+function build(kind,l,i){const u=DATA[l]?.u[i];
+ if(kind=='ex'){const v=shuf(u.v),p=shuf(u.p),q=shuf(u.q);return[...v.slice(0,2).map(w=>mk.va(w,u)),...v.slice(2,4).map(w=>mk.vf(w,u)),...q.slice(0,3).map(x=>mk.g(x,u)),mk.po(p[0]),mk.pl(p[1],u),mk.vw(v[4]),mk.pd(p[2]),mk.ps(p[3])]}
+ if(kind=='un'){const v=shuf(u.v),p=shuf(u.p);return[...shuf(u.q).slice(0,4).map(x=>mk.g(x,u)),mk.vf(v[0],u),mk.vw(v[1]),mk.vw(v[2]),mk.va(v[3],u),...u.c.map(x=>mk.c(x,u)),mk.po(p[0]),mk.pd(p[1])]}
+ if(kind=='lv'){const r=[[],[],[],[]];DATA[l].u.forEach((u,j)=>{const v=shuf(u.v),p=shuf(u.p);r[0].push(...shuf(u.q).slice(0,2).map(x=>mk.g(x,u)));r[1].push(j%2?mk.vw(v[0]):mk.vf(v[0],u));r[2].push(mk.c(shuf(u.c)[0],u));r[3].push(j%2?mk.po(p[0]):mk.pd(p[0]))});return r.flat()}
+ if(kind=='pl')return PLACE[l].map(s=>{const[a,...o]=s.split('|');return a[0]=='~'?{k:'mc',sk:'Écoute',h:'Écoute et choisis le sens',au:a.slice(1),ok:o[0],o:shuf(o)}:mk.g({t:a,o})});
+ if(kind=='rv')return due().slice(0,15).map((id,j)=>{const[a,b,c]=id.split('.').map(Number),u=DATA[a].u[b],w=u.v[c];return Object.assign([mk.va,mk.vf,mk.vw][j%3](w,u),{id})})}
+const due=()=>Object.keys(S.cards).filter(k=>S.cards[k].d<=day()).sort((a,b)=>S.cards[a].d<S.cards[b].d?-1:1);
+const TITLE={ex:'Exercices',un:'Test de la station',lv:'Examen du niveau',pl:'Test de niveau',rv:'Révision'};
+const isTest=k=>k!='ex'&&k!='rv';
+/* ---- vues ---- */
+let V={n:'home',l:S.lv},Q=null;
+const best=(l,i)=>S.unit[l+'.'+i]||0,lvPct=l=>Math.round(DATA[l].u.filter((_,i)=>best(l,i)>=70).length/6*100);
+function streak(){let n=0,i=S.days[day()]?0:-1;while(S.days[day(i)]){n++;i--}return n}
+const nav=on=>`<nav aria-label="Menu">${[['home','Parcours','<path d="M6 20V8a4 4 0 0 1 8 0v8a4 4 0 0 0 4 4"/><circle cx="6" cy="20" r="1.5"/>'],['rev','Réviser','<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>'],['tests','Tests','<path d="M5 4h14v16H5zM9 12l2 2 4-5"/>'],['me','Progrès','<path d="M5 20v-6M12 20V9M19 20V4"/>']].map(([n,t,d])=>`<button data-a="go" data-x="${n}" class="${n==on?'on':''}">${I(d)}${t}</button>`).join('')}</nav>`;
+const bar=(t,s)=>`<header class="bar"><button class="ib" data-a="back" aria-label="Retour">${I(BACK,28)}</button><div><h2>${esc(t)}</h2><small>${esc(s)}</small></div></header>`;
+const W={
+home(){const l=V.l,L=DATA[l],open=l<=S.lv;const nx=L.u.findIndex((_,i)=>best(l,i)<70);
+ return`<header class="top"><div class="r"><h1>English Line</h1></div><div class="stat"><div><b>${DATA[S.lv].n}</b><small>ton niveau</small></div><div><b>${streak()}</b><small>jours de suite</small></div><div><b>${Object.keys(S.cards).length}</b><small>mots vus</small></div></div>
+ ${S.placed==null?'<button class="btn" data-a="place">Trouver mon niveau (5 min)</button>':''}</header>
+ <main><div class="tabs">${DATA.map((d,i)=>`<button data-l="${i}" data-a="lvl" data-x="${i}" class="${i==l?'on':''}">${d.n}</button>`).join('')}</div>
+ <h2>Ligne ${L.n}, ${L.s.toLowerCase()}</h2>${open?'':`<p>Réussis l'examen ${DATA[l-1].n} pour valider ton passage. Tu peux déjà regarder les leçons.</p>`}
+ ${open&&nx>=0?`<button class="btn" data-a="unit" data-x="${nx}">Continuer : ${esc(L.u[nx].t)}</button>`:''}
+ <ol class="ln">${L.u.map((u,i)=>{const b=best(l,i);return`<li><button data-a="unit" data-x="${i}" class="${b>=70?'ok':''}"><span><b>${esc(u.t)}</b><small>${esc(u.g)}</small></span><span class="pc">${b?b+' %':''}</span></button></li>`}).join('')}
+ <li><button class="end ${S.exam[l]>=70?'ok':''}" data-a="quiz" data-x="lv.${l}"><span><b>Terminus : examen ${L.n}</b><small>30 questions, 70 % pour réussir</small></span><span class="pc">${S.exam[l]?S.exam[l]+' %':''}</span></button></li></ol></main>${nav('home')}`},
+unit(){const u=DATA[V.l].u[V.i],s=V.s||0,nm=['Mots','Leçon','Dialogue','Exercices','Test'];let b='';
+ if(s==0)b=`<p>Écoute chaque mot et répète-le à voix haute.</p>${u.v.map(w=>`<div class="w">${spk(w[0])}<div><b lang="en">${esc(w[0])}</b><span>${esc(w[1])}</span></div></div>`).join('')}`;
+ if(s==1)b=`<h2>${esc(u.g)}</h2><div class="rule">${esc(u.r)}</div>${u.x.map(x=>`<p>${esc(x)}</p>`).join('')}<h3 style="margin-top:22px">Exemples</h3>${u.p.map(w=>`<div class="w">${spk(w[0])}<div><b lang="en">${esc(w[0])}</b><span>${esc(w[1])}</span></div></div>`).join('')}`;
+ if(s==2)b=`<button class="btn" data-a="dia">Écouter le dialogue</button><button class="btn alt" data-a="tr">${V.tr?'Cacher':'Afficher'} la traduction</button>${u.d.map(l=>`<div class="dl ${l[0]}">${spk(l[1])}<p><span lang="en">${esc(l[1])}</span>${V.tr?`<small>${esc(l[2])}</small>`:''}</p></div>`).join('')}`;
+ if(s==3)b=`<h2>12 exercices pour t'entraîner</h2><p>Écoute, traduction, grammaire, dictée et prononciation. La correction s'affiche après chaque réponse.</p><button class="btn" data-a="quiz" data-x="ex.${V.l}.${V.i}">Commencer les exercices</button>`;
+ if(s==4)b=`<h2>Test de la station</h2><p>12 questions, sans correction avant la fin. Il faut 70 % pour valider.</p>${best(V.l,V.i)?`<p>Ton meilleur score : <b>${best(V.l,V.i)} %</b></p>`:''}<button class="btn" data-a="quiz" data-x="un.${V.l}.${V.i}">Commencer le test</button>`;
+ return bar(u.t,DATA[V.l].n+', '+u.g)+`<main><div class="steps">${nm.map((n,i)=>`<button data-a="step" data-x="${i}" class="${i==s?'on':''}">${n}</button>`).join('')}</div>${b}${s<3?`<button class="btn alt" data-a="step" data-x="${s+1}">Suite : ${nm[s+1]}</button>`:''}</main>`},
+rev(){const n=due().length,t=Object.keys(S.cards).length;return`<header class="top"><h1>Réviser</h1><small>Les mots reviennent au bon moment, avant que tu les oublies.</small></header><main>
+ ${t?`<div class="sco"><b>${n}</b>${n==1?'mot à revoir':'mots à revoir'} aujourd'hui</div>${n?'<button class="btn" data-a="quiz" data-x="rv">Lancer la révision</button>':'<p class="cen">Tout est à jour. Reviens demain ou avance dans une leçon.</p>'}
+ <h3 style="margin-top:24px">Mémoire</h3>${[['Nouveaux',c=>c.b<2],['En cours',c=>c.b>=2&&c.b<4],['Bien retenus',c=>c.b>=4]].map(([a,f])=>{const k=Object.values(S.cards).filter(f).length;return sk(a,Math.round(k/t*100),k)}).join('')}`:'<h2>Aucun mot pour le moment</h2><p>Ouvre une leçon et fais les exercices : les mots vus arriveront ici.</p><button class="btn" data-a="go" data-x="home">Voir le parcours</button>'}</main>${nav('rev')}`},
+tests(){return`<header class="top"><h1>Tests</h1><small>Pour connaître ton niveau ou passer au suivant.</small></header><main><h2>Test de niveau</h2><p>Jusqu'à 24 questions, de plus en plus difficiles. Il s'arrête quand il a trouvé ton niveau.</p><button class="btn" data-a="place">${S.placed==null?'Commencer':'Refaire'} le test de niveau</button>
+ <h2 style="margin-top:30px">Examens</h2>${DATA.map((d,i)=>`<div data-l="${i}"><button class="btn" data-a="quiz" data-x="lv.${i}">Examen ${d.n}${S.exam[i]?' : '+S.exam[i]+' %'+(S.exam[i]>=70?', réussi':''):''}</button></div>`).join('')}<p><small>Ces tests suivent les niveaux européens (A1 à B2) mais ne donnent pas de certificat officiel.</small></p></main>${nav('tests')}`},
+me(){return`<header class="top"><h1>Progrès</h1><small>${streak()} jours de suite, ${Object.keys(S.days).length} jours d'étude au total</small></header><main><h2>Stations validées</h2>${DATA.map((d,i)=>`<div data-l="${i}">${sk(d.n+', '+d.s.toLowerCase(),lvPct(i))}</div>`).join('')}
+ <h2 style="margin-top:28px">Réglages</h2><button class="btn alt" data-a="slow">Voix lente : ${S.slow?'oui':'non'}</button>${spkTest()}<button class="btn alt" data-a="reset">${V.arm?'Appuie encore pour tout effacer':'Effacer ma progression'}</button></main>${nav('me')}`},
+quiz(){const q=Q.q[Q.i],n=Q.q.length,done=q.a!=null&&!isTest(Q.k);let b='';
+ if(q.au)b+=spk(q.au,'xl');if(q.dl)b+=`<button class="btn alt" data-a="qd">Écouter le dialogue</button>`;
+ if(q.t)b+=`<h2 style="margin:12px 0 16px">${esc(q.t)}</h2>`;
+ if(q.k=='mc')b+=q.o.map((o,i)=>`<button class="o ${done?(o==q.ok?'good':o==q.a?'bad':''):o==Q.p?'sel':''}" data-a="opt" data-x="${i}" ${done?'disabled':''}>${esc(o)}</button>`).join('');
+ if(q.k=='tx')b+=`<form id="f"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" aria-label="Ta réponse" placeholder="Ta réponse en anglais" value="${esc(Q.p||'')}" ${done?'disabled':''}>${q.hint?`<small>${esc(q.hint)}</small>`:''}</form>`;
+ if(q.k=='or'){const p=Q.p||[];b+=`<div class="tl ans">${p.map((j,x)=>`<button data-a="un" data-x="${x}" ${done?'disabled':''}>${esc(q.tk[j])}</button>`).join('')}</div><div class="tl">${q.tk.map((w,j)=>p.includes(j)?'':`<button data-a="tk" data-x="${j}">${esc(w)}</button>`).join('')}</div>`}
+ if(q.k=='sp')b+=`<p><small>${esc(q.fr)}</small></p>${spk(q.t)}${done?'':(SR&&!Q.nomic?`<button class="btn alt" data-a="mic">${I(MIC)} ${Q.rec?'Je t\'écoute…':'Parler'}</button>`:'')+'<button class="btn alt" data-a="self" data-x="1">Je l\'ai bien dite</button><button class="btn alt" data-a="self" data-x="0">Pas encore</button>'}`;
+ if(done)b+=fb(q);
+ const can=q.k=='or'?(Q.p||[]).length==q.tk.length:!!Q.p;
+ return bar(TITLE[Q.k],`Question ${Q.i+1} sur ${n}`)+`<main><div class="pg"><i style="width:${Q.i/n*100}%"></i></div><small>${esc(q.h)}</small>${b}${done?'<button class="btn" data-a="next">Continuer</button>':q.k=='sp'?'':`<button class="btn" id="val" data-a="val" ${can?'':'disabled'}>Valider</button>`}</main>`},
+end(){const r=V.r,bad=Q.q.filter(q=>!q.g);return bar(TITLE[Q.k],'Résultat')+`<main><div class="sco"><b>${r.res||r.p+' %'}</b>${esc(r.m)}</div>
+ ${isTest(Q.k)?'<h2 style="margin:26px 0 8px">Par compétence</h2>'+Object.entries(r.s).map(([k,[a,b]])=>sk(k,Math.round(a/b*100))).join(''):''}
+ <button class="btn" data-a="${r.nx[0]}" data-x="${r.nx[1]}">${esc(r.nx[2])}</button><button class="btn alt" data-a="again">Recommencer</button>
+ ${bad.length?`<h2 style="margin-top:26px">À revoir</h2>${bad.map(q=>`<div class="fb n"><small>${esc(q.t||q.au)}</small><p>Ta réponse : ${esc(q.a||'aucune')}</p><p><b>${esc(q.ok)}</b></p>${q.r?`<small>${esc(q.r)}</small>`:''}</div>`).join('')}`:'<h2 class="cen" style="margin-top:26px">Aucune faute</h2>'}</main>`}};
+const sk=(n,p,v)=>`<div class="sk"><p><span>${esc(n)}</span><b>${v??p+' %'}</b></p><div><i style="width:${p}%"></i></div></div>`;
+const spkTest=()=>`<button class="btn alt" data-a="say" data-x="Hello! Welcome to English Line.">Tester le son</button>`;
+const fb=q=>`<div class="fb ${q.g?'':'n'}"><p><b>${q.g?'Correct':'Pas tout à fait'}</b></p>${q.g?'':`<p>Bonne réponse : <b>${esc(q.ok)}</b></p>${q.r?`<p>${esc(q.r)}</p>`:''}`}${q.heard?`<p>J'ai entendu : ${esc(q.heard)}</p>`:''}${q.w?`<p>${esc(q.w[0])} = ${esc(q.w[1])}</p>`:''}</div>`;
+function draw(top){document.body.dataset.l=V.n=='quiz'||V.n=='end'?(Q.l??S.lv):V.n=='home'||V.n=='unit'?V.l:S.lv;app.innerHTML=W[V.n]();if(top)scrollTo(0,0)}
+/* ---- déroulé ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function start(k,l,i){Q={k,l,i,i0:i,q:build(k,l,i),p:null};Q.u=i;Q.i=0;V={n:'quiz'};draw(1);auto()}
+const auto=()=>{const q=Q.q[Q.i];if(q.au)say(q.au)};
+function answer(a,g){const q=Q.q[Q.i];q.a=a;q.g=g;S.days[day()]=1;
+ if(q.w&&Q.l!=null&&Q.u!=null){const id=Q.l+'.'+Q.u+'.'+DATA[Q.l].u[Q.u].v.indexOf(q.w);card(id,g)}if(q.id)card(q.id,g);save();
+ if(isTest(Q.k))next();else{draw();if(g&&q.k!='sp'&&!q.au&&/^[\x20-\x7e]+$/.test(q.ok))say(q.t&&q.t.includes('___')?q.t.replace('___',q.ok):q.ok);$('[data-a=next]')?.scrollIntoView({block:'nearest'})}}
+function card(id,g){const c=S.cards[id]||{b:0};c.b=g?Math.min(c.b+1,6):0;c.d=day([0,1,2,4,8,16,32][c.b]);if(!g)c.d=day(1);S.cards[id]=c}
+function next(){hush();Q.p=null;Q.rec=false;Q.i++;if(Q.i<Q.q.length){draw(1);auto();return}
+ if(Q.k=='pl'){const g=Q.q.slice(-6).filter(q=>q.g).length;if(g>=4&&Q.l<3){Q.l++;Q.q.push(...build('pl',Q.l));draw(1);auto();return}Q.top=g>=4}
+ finish()}
+function finish(){const ok=Q.q.filter(q=>q.g).length,p=Math.round(ok/Q.q.length*100),s={};for(const q of Q.q){const a=s[q.sk]??=[0,0];a[1]++;if(q.g)a[0]++}
+ const r={p,s},pass=p>=70,k=Q.k;
+ if(k=='ex'){r.m=pass?'Bien joué, tu peux passer le test.':'Relis la leçon et recommence.';r.nx=pass?['quiz',`un.${Q.l}.${Q.u}`,'Passer le test']:['ustep','1','Revoir la leçon']}
+ if(k=='un'){const id=Q.l+'.'+Q.u;S.unit[id]=Math.max(p,S.unit[id]||0);r.m=pass?'Station validée.':'Il faut 70 % pour valider.';r.nx=pass?['gol',Q.l,'Retour au parcours']:['ustep','1','Revoir la leçon']}
+ if(k=='lv'){S.exam[Q.l]=Math.max(p,S.exam[Q.l]||0);if(pass&&Q.l<3)S.lv=Math.max(S.lv,Q.l+1);r.m=pass?`Niveau ${DATA[Q.l].n} réussi.`:'Il faut 70 % pour réussir.';r.nx=pass&&Q.l<3?['gol',Q.l+1,'Commencer le niveau '+DATA[Q.l+1].n]:['gol',Q.l,'Retour au parcours']}
+ if(k=='pl'){S.placed=Q.l;S.lv=Q.l;r.res=DATA[Q.l].n;r.m=Q.top?'Très bon niveau : B2 ou plus.':`Tu commences au niveau ${DATA[Q.l].s.toLowerCase()}.`;r.nx=['gol',Q.l,'Commencer la ligne '+DATA[Q.l].n]}
+ if(k=='rv'){r.m='Révision terminée.';r.nx=['go','rev','Retour']}
+ save();V={n:'end',r};draw(1)}
+function rec(){const q=Q.q[Q.i],i=Q.i,fail=()=>{if(V.n=='quiz'&&Q.i==i&&q.a==null){Q.rec=false;Q.nomic=true;draw();msg('Micro indisponible ici. Répète la phrase, puis évalue-toi.')}};try{hush();const r=new SR();let got=0;r.lang='en-GB';r.maxAlternatives=4;r.onresult=e=>{got=1;if(V.n!='quiz'||Q.i!=i||q.a!=null)return;const alt=[...e.results[0]].map(a=>a.transcript),w=norm(q.ok).split(' ');
+  const sc=t=>{const h=norm(t).split(' ');return w.filter(x=>h.includes(x)).length/w.length},b=alt.sort((a,b)=>sc(b)-sc(a))[0];q.heard=b;answer(b,sc(b)>=.75)};
+  r.onerror=e=>{got=1;if(e.error=='no-speech'){Q.rec=false;draw();msg("Je n'ai rien entendu. Réessaie.")}else fail()};r.onend=()=>{if(!got){Q.rec=false;if(V.n=='quiz')draw()}};r.start();Q.rec=true;draw()}catch(e){fail()}}
+const A={
+ go(x){hush();V={n:x,l:S.lv};draw(1)},gol(x){hush();V={n:'home',l:+x};draw(1)},lvl(x){V.l=+x;draw()},
+ unit(x){V={n:'unit',l:V.l,i:+x,s:0};draw(1)},step(x){hush();V.s=+x;draw(1)},ustep(x){V={n:'unit',l:Q.l,i:Q.u,s:+x};draw(1)},
+ back(){hush();if(V.n=='unit')A.gol(V.l);else if(Q.k=='ex'||Q.k=='un')A.ustep(Q.k=='ex'?3:4);else A.go(Q.k=='rv'?'rev':Q.k=='pl'?'tests':'home')},
+ quiz(x){const[k,l,i]=x.split('.');start(k,l==null?null:+l,i==null?null:+i)},place(){start('pl',0,null)},again(){start(Q.k,Q.k=='pl'?0:Q.l,Q.u)},
+ say(x){say(x)},dia(){say(DATA[V.l].u[V.i].d)},tr(){V.tr=!V.tr;draw()},qd(){say(Q.q[Q.i].dl)},
+ opt(x){Q.p=Q.q[Q.i].o[x];if(isTest(Q.k))draw();else answer(Q.p,Q.p==Q.q[Q.i].ok)},
+ tk(x){(Q.p??=[]).push(+x);draw()},un(x){Q.p.splice(x,1);draw()},
+ val(){const q=Q.q[Q.i];if(!Q.p||q.a!=null)return;const a=q.k=='or'?Q.p.map(j=>q.tk[j]).join(' '):Q.p;if(q.k=='or'&&Q.p.length<q.tk.length)return;answer(a,q.k=='mc'?a==q.ok:same(a,q.ok))},
+ next,mic(){if(!Q.rec)rec()},self(x){answer(x=='1'?'Dite à voix haute':'À retravailler',x=='1')},
+ slow(){S.slow=!S.slow;save();draw()},reset(){if(!V.arm){V.arm=1;draw();return}S=blank();save();V={n:'home',l:0};draw(1)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.x)});
+document.addEventListener('input',e=>{if(e.target.id=='in'){Q.p=e.target.value;$('#val').disabled=!Q.p.trim()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(Q?.p?.trim())A.val()});
+const boot=d=>{if(d?.V&&W[d.V.n]&&(d.Q||!/quiz|end/.test(d.V.n))){V=d.V;Q=d.Q}draw()};
+const h=window.claude?.hot;try{h?.snapshot(()=>({V,Q}))}catch(e){}
+draw();if(h?.ready)h.ready(boot);
+if(!window.claude&&'serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
